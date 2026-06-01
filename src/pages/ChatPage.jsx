@@ -322,6 +322,7 @@ export default function ChatPage() {
 }
 
 function ProModal({ onClose }) {
+  const { user } = useUser()
   const toast = useToast()
 
   function checkout(plan) {
