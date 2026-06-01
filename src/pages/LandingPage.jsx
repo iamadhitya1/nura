@@ -31,9 +31,7 @@ export default function LandingPage() {
 
         {/* Nav */}
         <nav style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 0' }}>
-          <span style={{ fontSize: 20, fontWeight: 800, letterSpacing: '-0.03em' }}>
-            <span className="text-gradient">Nura</span>
-          </span>
+          <img src="/logo.svg" alt="Nura" style={{ height: 30 }} />
           <SignInButton mode="modal">
             <button className="btn-ghost" style={{ padding: '8px 20px', fontSize: 14 }}>Sign in</button>
           </SignInButton>
