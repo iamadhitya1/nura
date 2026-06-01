@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { useUser } from '@clerk/clerk-react'
+import { useUser, useAuth } from '@clerk/clerk-react'
 
 export default function PaymentSuccessPage() {
   const { user } = useUser()
+  const { getToken } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [status, setStatus] = useState('verifying') // verifying | success | error
@@ -27,7 +28,7 @@ export default function PaymentSuccessPage() {
     }
 
     try {
-      const token = await user.getToken()
+      const token = await getToken()
       const res = await fetch('/api/verify-payment', {
         method: 'POST',
         headers: {

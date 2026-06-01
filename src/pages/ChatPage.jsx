@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUser } from '@clerk/clerk-react'
+import { useUser, useAuth } from '@clerk/clerk-react'
 import { useCompanion } from '../hooks/useCompanion'
 import { useMessages } from '../hooks/useMessages'
 import { useMemories } from '../hooks/useMemories'
@@ -22,6 +22,7 @@ const FREE_LIMIT = 20
 
 export default function ChatPage() {
   const { user } = useUser()
+  const { getToken } = useAuth()
   const navigate = useNavigate()
   const toast = useToast()
 
@@ -95,7 +96,7 @@ export default function ChatPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${await user?.getToken()}`,
+          'Authorization': `Bearer ${await getToken()}`,
         },
         body: JSON.stringify({
           system: systemPrompt,
@@ -110,7 +111,11 @@ export default function ChatPage() {
         return
       }
 
-      if (!res.ok) throw new Error('API error')
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        console.error('API error', res.status, errData)
+        throw new Error(errData.detail || errData.error || `HTTP ${res.status}`)
+      }
 
       const data = await res.json()
       const content = data.choices?.[0]?.message?.content || ''
@@ -131,12 +136,13 @@ export default function ChatPage() {
       // Persist AI message
       fetch('/api/save-message', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${await user?.getToken()}` },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${await getToken()}` },
         body: JSON.stringify({ message: aiMsg }),
       }).catch(() => {})
 
     } catch (err) {
-      toast.show('Something went wrong. Try again!', 'error')
+      console.error('sendToAPI failed:', err.message)
+      toast.show(`Error: ${err.message}`, 'error')
     } finally {
       setIsTyping(false)
     }
@@ -170,7 +176,7 @@ export default function ChatPage() {
     // Persist user message
     fetch('/api/save-message', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${await user?.getToken()}` },
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${await getToken()}` },
       body: JSON.stringify({ message: userMsg }),
     }).catch(() => {})
 

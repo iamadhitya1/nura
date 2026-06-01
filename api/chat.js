@@ -1,10 +1,12 @@
 import Groq from 'groq-sdk'
-import { createClerkClient } from '@clerk/backend'
+import { verifyToken } from '@clerk/backend'
 import { createClient } from '@supabase/supabase-js'
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
-const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY })
-const supabase = createClient(process.env.VITE_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
+const supabase = createClient(
+  process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+)
 
 const FREE_LIMIT = 20
 
@@ -16,13 +18,18 @@ export default async function handler(req, res) {
 
   let userId
   try {
-    const payload = await clerk.verifyToken(token)
+    const payload = await verifyToken(token, { secretKey: process.env.CLERK_SECRET_KEY })
     userId = payload.sub
-  } catch {
-    return res.status(401).json({ error: 'Invalid token' })
+  } catch (err) {
+    console.error('Clerk verify error:', err.message)
+    return res.status(401).json({ error: 'Invalid token', detail: err.message })
   }
 
   const { system, messages, isPro } = req.body
+
+  if (!system || !messages) {
+    return res.status(400).json({ error: 'Missing system or messages' })
+  }
 
   // Rate limiting for free users
   if (!isPro) {
@@ -55,7 +62,7 @@ export default async function handler(req, res) {
 
     res.status(200).json(response)
   } catch (err) {
-    console.error('Groq error:', err)
-    res.status(500).json({ error: 'AI error' })
+    console.error('Groq error:', err.message, err.status)
+    res.status(500).json({ error: 'AI error', detail: err.message })
   }
 }

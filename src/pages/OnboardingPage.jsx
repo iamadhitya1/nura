@@ -4,6 +4,7 @@ import { useUser } from '@clerk/clerk-react'
 import { useCompanion } from '../hooks/useCompanion'
 import { usePro } from '../hooks/usePro'
 import { ALL_ROLES, FREE_ROLES, PRO_ROLES } from '../lib/systemPrompt'
+import { useToast } from '../context/ToastContext'
 import Avatar from '../components/ui/Avatar'
 import ProBadge from '../components/ui/ProBadge'
 
@@ -14,6 +15,7 @@ export default function OnboardingPage() {
   const { create } = useCompanion()
   const { isPro } = usePro()
   const navigate = useNavigate()
+  const toast = useToast()
 
   const [step, setStep] = useState(0)
   const [userName, setUserName] = useState(user?.firstName || '')
@@ -31,8 +33,13 @@ export default function OnboardingPage() {
       gender,
       role,
     })
-    if (!error) navigate('/chat', { replace: true })
-    else setSaving(false)
+    if (!error) {
+      navigate('/chat', { replace: true })
+    } else {
+      console.error('Companion create error:', error)
+      toast.show(`Error: ${error.message || 'Could not create companion. Check Supabase RLS policies.'}`, 'error')
+      setSaving(false)
+    }
   }
 
   function next() {
