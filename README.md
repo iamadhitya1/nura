@@ -37,8 +37,15 @@ A personal AI companion app built with React, Groq, Clerk, and Supabase. Users c
 ```
 nura/
 ├── api/                    # Vercel serverless functions
+│   ├── _auth.js            # Shared auth middleware (Clerk JWT verification)
 │   ├── chat.js             # Groq chat endpoint (auth + rate limiting)
-│   ├── save-message.js     # Persist messages to Supabase
+│   ├── companion.js        # Companion profile CRUD
+│   ├── messages.js         # Message history read/write
+│   ├── save-message.js     # Persist a single message to Supabase
+│   ├── memories.js         # Memory management (list, add, delete)
+│   ├── streak.js           # Daily streak tracking
+│   ├── usage.js            # Daily message usage counter
+│   ├── subscription.js     # Subscription status check
 │   ├── verify-payment.js   # Razorpay signature verification
 │   └── subscribe.js        # Manual subscription activation
 ├── src/
