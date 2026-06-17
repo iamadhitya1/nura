@@ -158,4 +158,6 @@ vercel --prod
 
 ## Part of Rewrite Labs
 
-Built by [M Adhitya](https://github.com/iamadhitya1) · [Rewrite Labs](https://rewritelabs.vercel.app)
+Built by **[M. Adhitya](https://iamadhitya.vercel.app)** — Founder of [Rewrite Labs](https://rewritelabs.vercel.app), final-year B.Tech Computer Engineering student at IITRAM Ahmedabad.
+
+🌐 [iamadhitya.vercel.app](https://iamadhitya.vercel.app) · [LinkedIn](https://www.linkedin.com/in/loveadhitya/) · [GitHub](https://github.com/iamadhitya1)
