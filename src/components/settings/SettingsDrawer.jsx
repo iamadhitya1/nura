@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useClerk } from '@clerk/clerk-react'
 import { useTheme } from '../../context/ThemeContext'
 import { getRoleLabel } from '../../lib/systemPrompt'
@@ -109,6 +110,25 @@ export default function SettingsDrawer({
               onClick={() => signOut()}>
               Sign out
             </button>
+          </Section>
+
+          {/* Support */}
+          <Section title="Support">
+            <a
+              href="mailto:rewritelabshq@gmail.com?subject=Nura%20Support"
+              className="btn-ghost"
+              style={{ width: '100%', display: 'flex', justifyContent: 'center', fontSize: 13, padding: '9px 14px', borderRadius: 12, textDecoration: 'none', marginBottom: 8 }}
+            >
+              ✉️ Contact Support
+            </a>
+            <Link
+              to="/legal"
+              onClick={onClose}
+              className="btn-ghost"
+              style={{ width: '100%', display: 'flex', justifyContent: 'center', fontSize: 13, padding: '9px 14px', borderRadius: 12, textDecoration: 'none' }}
+            >
+              📄 Privacy &amp; Terms
+            </Link>
           </Section>
 
           {/* Danger Zone */}

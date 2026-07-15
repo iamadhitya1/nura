@@ -1,8 +1,7 @@
-import { createClerkClient } from '@clerk/backend'
-import { createClient } from '@supabase/supabase-js'
+import { neon } from '@neondatabase/serverless'
+import { verifyToken } from '@clerk/backend'
 
-const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY })
-const supabase = createClient(process.env.VITE_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
+const sql = neon(process.env.DATABASE_URL)
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end()
@@ -12,7 +11,7 @@ export default async function handler(req, res) {
 
   let userId
   try {
-    const payload = await clerk.verifyToken(token)
+    const payload = await verifyToken(token, { secretKey: process.env.CLERK_SECRET_KEY })
     userId = payload.sub
   } catch {
     return res.status(401).end()
@@ -25,16 +24,12 @@ export default async function handler(req, res) {
     ? new Date(Date.now() + 365 * 86400 * 1000).toISOString()
     : new Date(Date.now() + 31 * 86400 * 1000).toISOString()
 
-  const { error } = await supabase
-    .from('subscriptions')
-    .upsert({
-      user_id: userId,
-      razorpay_subscription_id: subscriptionId,
-      plan,
-      status: 'active',
-      expires_at: expiresAt,
-    }, { onConflict: 'user_id' })
-
-  if (error) return res.status(500).json({ error: error.message })
+  await sql`
+    INSERT INTO subscriptions (user_id, razorpay_subscription_id, plan, status, expires_at)
+    VALUES (${userId}, ${subscriptionId}, ${plan}, 'active', ${expiresAt})
+    ON CONFLICT (user_id) DO UPDATE SET
+      razorpay_subscription_id = ${subscriptionId}, plan = ${plan},
+      status = 'active', expires_at = ${expiresAt}
+  `
   res.status(200).json({ ok: true })
 }

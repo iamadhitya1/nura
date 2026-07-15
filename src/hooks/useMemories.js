@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useUser } from '@clerk/clerk-react'
-import { supabase } from '../lib/supabase'
+import { useUser, useAuth } from '@clerk/clerk-react'
 
 export function useMemories(companionId) {
   const { user } = useUser()
+  const { getToken } = useAuth()
   const [memories, setMemories] = useState([])
 
   useEffect(() => {
@@ -12,38 +12,44 @@ export function useMemories(companionId) {
   }, [companionId, user?.id])
 
   async function load() {
-    const { data } = await supabase
-      .from('memories')
-      .select('*')
-      .eq('companion_id', companionId)
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(20)
-
-    setMemories(data || [])
+    const token = await getToken()
+    const res = await fetch(`/api/memories?companionId=${companionId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    setMemories(res.ok ? await res.json() : [])
   }
 
   async function add(content, source = 'manual') {
-    const { data } = await supabase
-      .from('memories')
-      .insert({ content, source, companion_id: companionId, user_id: user.id })
-      .select()
-      .single()
-
-    if (data) setMemories(prev => [data, ...prev].slice(0, 20))
+    const token = await getToken()
+    const res = await fetch('/api/memories', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ companionId, content, source }),
+    })
+    if (!res.ok) return
+    const data = await res.json()
+    setMemories(prev => [data, ...prev].slice(0, 20))
   }
 
   async function addBatch(items) {
     if (!items.length) return
-    const rows = items.map(content => ({
-      content, source: 'auto', companion_id: companionId, user_id: user.id
-    }))
-    const { data } = await supabase.from('memories').insert(rows).select()
-    if (data) setMemories(prev => [...data, ...prev].slice(0, 20))
+    const token = await getToken()
+    const res = await fetch('/api/memories', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ companionId, batch: items }),
+    })
+    if (!res.ok) return
+    const data = await res.json()
+    setMemories(prev => [...data, ...prev].slice(0, 20))
   }
 
   async function remove(id) {
-    await supabase.from('memories').delete().eq('id', id)
+    const token = await getToken()
+    await fetch(`/api/memories?id=${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    })
     setMemories(prev => prev.filter(m => m.id !== id))
   }
 

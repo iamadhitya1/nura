@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { SignInButton, SignUpButton, useUser } from '@clerk/clerk-react'
 import Avatar from '../components/ui/Avatar'
 
@@ -138,8 +138,13 @@ export default function LandingPage() {
         </div>
 
         {/* Footer */}
-        <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--color-text-faint)', paddingBottom: 32 }}>
+        <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--color-text-faint)', marginBottom: 8 }}>
           © 2025 Rewrite Labs · Made with 💜 by M Adhitya
+        </p>
+        <p style={{ textAlign: 'center', fontSize: 12, paddingBottom: 32 }}>
+          <Link to="/legal" style={{ color: 'var(--color-text-faint)' }}>Privacy &amp; Terms</Link>
+          {' · '}
+          <a href="mailto:rewritelabshq@gmail.com?subject=Nura%20Support" style={{ color: 'var(--color-text-faint)' }}>Contact</a>
         </p>
       </div>
     </div>

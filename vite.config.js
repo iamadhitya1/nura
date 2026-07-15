@@ -10,7 +10,6 @@ export default defineConfig({
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],
           clerk: ['@clerk/clerk-react'],
-          supabase: ['@supabase/supabase-js'],
         },
       },
     },

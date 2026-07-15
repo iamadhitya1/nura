@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useUser } from '@clerk/clerk-react'
-import { supabase } from '../lib/supabase'
+import { useUser, useAuth } from '@clerk/clerk-react'
 
 export function useCompanion() {
   const { user } = useUser()
+  const { getToken } = useAuth()
   const [companion, setCompanion] = useState(null)
   const [loading, setLoading] = useState(true)
 
@@ -13,40 +13,41 @@ export function useCompanion() {
   }, [user?.id])
 
   async function load() {
-    const { data } = await supabase
-      .from('companions')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .single()
-
+    const token = await getToken()
+    const res = await fetch('/api/companion', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    if (!res.ok) { setLoading(false); return }
+    const data = await res.json()
     setCompanion(data || null)
     setLoading(false)
   }
 
   async function create(profile) {
-    const { data, error } = await supabase
-      .from('companions')
-      .insert({ ...profile, user_id: user.id })
-      .select()
-      .single()
-
-    if (!error) setCompanion(data)
-    return { data, error }
+    const token = await getToken()
+    const res = await fetch('/api/companion', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(profile),
+    })
+    if (!res.ok) return { data: null, error: await res.text() }
+    const data = await res.json()
+    setCompanion(data)
+    return { data, error: null }
   }
 
   async function update(fields) {
     if (!companion) return
-    const { data, error } = await supabase
-      .from('companions')
-      .update(fields)
-      .eq('id', companion.id)
-      .select()
-      .single()
-
-    if (!error) setCompanion(data)
-    return { data, error }
+    const token = await getToken()
+    const res = await fetch('/api/companion', {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: companion.id, ...fields }),
+    })
+    if (!res.ok) return { data: null, error: await res.text() }
+    const data = await res.json()
+    setCompanion(data)
+    return { data, error: null }
   }
 
   return { companion, loading, create, update, refetch: load }

@@ -1,11 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useUser } from '@clerk/clerk-react'
-import { supabase } from '../lib/supabase'
-
-const PAGE_SIZE = 50
+import { useUser, useAuth } from '@clerk/clerk-react'
 
 export function useMessages(companionId) {
   const { user } = useUser()
+  const { getToken } = useAuth()
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -16,15 +14,11 @@ export function useMessages(companionId) {
 
   async function load() {
     setLoading(true)
-    const { data } = await supabase
-      .from('messages')
-      .select('*')
-      .eq('companion_id', companionId)
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: true })
-      .limit(PAGE_SIZE)
-
-    setMessages(data || [])
+    const token = await getToken()
+    const res = await fetch(`/api/messages?companionId=${companionId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    setMessages(res.ok ? await res.json() : [])
     setLoading(false)
   }
 
@@ -37,11 +31,11 @@ export function useMessages(companionId) {
   }, [])
 
   async function clearAll() {
-    await supabase
-      .from('messages')
-      .delete()
-      .eq('companion_id', companionId)
-      .eq('user_id', user.id)
+    const token = await getToken()
+    await fetch(`/api/messages?companionId=${companionId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    })
     setMessages([])
   }
 

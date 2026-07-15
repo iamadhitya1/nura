@@ -6,6 +6,7 @@ import LandingPage from './pages/LandingPage'
 import OnboardingPage from './pages/OnboardingPage'
 import ChatPage from './pages/ChatPage'
 import PaymentSuccessPage from './pages/PaymentSuccessPage'
+import LegalPage from './pages/LegalPage'
 
 function ProtectedRoute({ children }) {
   const { isSignedIn, isLoaded } = useUser()
@@ -37,6 +38,7 @@ export default function App() {
             <Route path="/payment-success" element={
               <ProtectedRoute><PaymentSuccessPage /></ProtectedRoute>
             } />
+            <Route path="/legal" element={<LegalPage />} />
           </Routes>
         </BrowserRouter>
       </ToastProvider>
