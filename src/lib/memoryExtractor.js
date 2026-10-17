@@ -1,5 +1,5 @@
 const PATTERNS = [
-  { re: /\bmy name is\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)*)/i,  prefix: 'Name' },
+  { re: /\bmy name is\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)*)/,  prefix: 'Name' },
   { re: /\bi(?:'m| am)\s+(\d+)\s+years?\s+old/i,             prefix: 'Age' },
   { re: /\bi(?:'m| am)\s+(?:a\s+)?([a-z][\w\s]{2,24})/i,    prefix: 'Occupation' },
   { re: /\bi\s+(?:study|studied)\s+([a-z][\w\s]{2,30})/i,   prefix: 'Studies' },
