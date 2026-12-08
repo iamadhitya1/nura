@@ -158,6 +158,70 @@ vercel --prod
 
 ## Part of Rewrite Labs
 
-Built by **[M. Adhitya](https://iamadhitya.vercel.app)** — builder at [Rewrite Labs](https://rewritelabs.vercel.app) personal studio, final-year B.Tech Computer Engineering student at IITRAM Ahmedabad.
+Built by **[M. Adhitya](https://iamadhitya.vercel.app)** — builder at [Rewrite Labs](https://rewritelabs.vercel.app) personal studio, final-year B.Tech Computer Engineering student.
 
 🌐 [iamadhitya.vercel.app](https://iamadhitya.vercel.app) · [LinkedIn](https://www.linkedin.com/in/iamadhitya/) · [GitHub](https://github.com/iamadhitya1)
+
+---
+
+## Set up on a new laptop
+
+Install [Git](https://git-scm.com) and [Node.js 22](https://nodejs.org). Then:
+
+```powershell
+git clone https://github.com/iamadhitya1/nura.git ai-companion
+```
+
+```powershell
+cd ai-companion
+```
+
+```powershell
+npm ci
+```
+
+### Keys
+
+Create `.env.local` in the project folder. Never commit it. Add the same values in the Vercel
+project under Settings, Environment Variables.
+
+| Name | Where to get it |
+|---|---|
+| `VITE_CLERK_PUBLISHABLE_KEY` | Clerk dashboard, API keys |
+| `CLERK_SECRET_KEY` | Clerk dashboard, API keys (server only) |
+| `DATABASE_URL` | Neon console, connection string |
+| `GROQ_API_KEY` | console.groq.com, API keys |
+| `RAZORPAY_KEY_SECRET` | Razorpay dashboard, API keys (server only) |
+| `VITE_PAYMENT_LINK_MONTHLY` | Razorpay dashboard, Payment links |
+| `VITE_PAYMENT_LINK_YEARLY` | Razorpay dashboard, Payment links |
+
+### Database
+
+Create a Postgres database at https://neon.tech and run `schema.sql` in its SQL editor. This creates
+empty tables. It does not restore user data.
+
+### Run, test and deploy
+
+```powershell
+npm run dev
+```
+
+```powershell
+npm test
+```
+
+`npm run dev` serves the frontend only. The functions in `api/` run on Vercel (or with `npx vercel dev`).
+
+Deploy. Link the folder to the Vercel project once, then publish:
+
+```powershell
+npx vercel link --project meetnura
+```
+
+```powershell
+npx vercel --prod
+```
+
+## Licence
+
+All rights reserved. See [LICENSE](LICENSE).
